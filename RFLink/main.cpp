@@ -20,10 +20,25 @@
 #include <Arduino.h>
 #include "RFLink.h"
 
+// Early debug for ESP32-C3 boot issues
+void earlyDebug() {
+    Serial.begin(115200);
+    #if ARDUINO_USB_CDC_ON_BOOT
+    unsigned long start = millis();
+    while (!Serial && (millis() - start < 3000)) delay(10);
+    #endif
+    Serial.println(F("\n\n=== EARLY BOOT DEBUG ==="));
+    Serial.println(F("main.cpp: Before RFLink::setup()"));
+    Serial.flush();
+}
 
 void setup()
 {
+    earlyDebug();
+    Serial.println(F("Calling RFLink::setup()..."));
+    Serial.flush();
     RFLink::setup();
+    Serial.println(F("RFLink::setup() completed!"));
 }
 
 void loop()
