@@ -68,6 +68,14 @@ namespace RFLink {
 
       Serial.begin(BAUD); // Initialise the serial port
 
+      // Wait for USB CDC Serial on ESP32-S3
+      #if ARDUINO_USB_CDC_ON_BOOT
+      unsigned long startMillis = millis();
+      while (!Serial && (millis() - startMillis < 3000)) {
+        delay(10);
+      }
+      #endif
+
       if (gettimeofday(&timeAtBoot, NULL) != 0) {
         Serial.println(F("Failed to obtain time"));
       }
