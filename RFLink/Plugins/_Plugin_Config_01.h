@@ -11,7 +11,9 @@
 // Here are all plugins listed that are supported and used after compilation.
 // When needed additional plugins can be added or selected plugins can be enabled/disabled.
 //
-// BEWARE OF THE PLUGIN_MAX setting!!       TX: 51      RX: 24
+// BEWARE OF THE PLUGIN_MAX setting!!
+//
+//POUR AJOUTER DE NOUVEAUX PLUGINS : 10;QRFUDEBUG=ON; puis créer le nouveau plugin en vous basant sur un plugin existant
 
 #ifndef _RFLINK_PLUGIN_CONFIG_01_H_
 #define _RFLINK_PLUGIN_CONFIG_01_H_
@@ -74,6 +76,7 @@
 #define PLUGIN_062 // Chuango Alarm Devices
 #define PLUGIN_063 // Oregon PIR/ALARM/LIGHT
 #define PLUGIN_064 // Atlantic (and Visonic)
+#define PLUGIN_065 // Chacon DIO door/window sensors
 // -------------------
 // Doorbells
 // -------------------
