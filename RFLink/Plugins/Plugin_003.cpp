@@ -954,6 +954,7 @@ void Arc_Send(unsigned long bitstream)
       delayMicroseconds(fpulse * 1);
       digitalWrite(Radio::pins::TX_DATA, LOW); // and lower the signal
       delayMicroseconds(fpulse * 31);
+      yield(); // Feed watchdog between retransmissions (ESP32-C3 fix)
    }
 }
 
@@ -1005,8 +1006,8 @@ void NArc_Send(unsigned long bitstream)
       delayMicroseconds(fpulse * 1);
       digitalWrite(Radio::pins::TX_DATA, LOW); // and lower the signal
       delayMicroseconds(fpulse * 31);
+      yield(); // Feed watchdog between retransmissions (ESP32-C3 fix)
    }
-
 }
 
 void TriState_Send(unsigned long bitstream)
@@ -1075,7 +1076,7 @@ void TriState_Send(unsigned long bitstream)
       delayMicroseconds(fpulse * 1);
       digitalWrite(Radio::pins::TX_DATA, LOW); // and lower the signal
       delayMicroseconds(fpulse * 31);
+      yield(); // Feed watchdog between retransmissions (ESP32-C3 fix)
    }
-
 }
 #endif //PLUGIN_TX_003

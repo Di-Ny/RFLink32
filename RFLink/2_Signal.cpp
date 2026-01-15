@@ -930,6 +930,10 @@ namespace RFLink
         delayMicroseconds(AC_FPULSE);
         digitalWrite(Radio::pins::TX_DATA, LOW);
         delayMicroseconds(AC_FPULSE * 40); //31*335=10385 40*260=10400
+        // Feed watchdog between retransmissions (ESP32-C3 fix)
+        interrupts();
+        yield();
+        noInterrupts();
       }
       // End transmit
       Radio::set_Radio_mode(Radio::States::Radio_RX);

@@ -238,21 +238,21 @@ void debugRawSignal(int size)
    Serial.println();
 }
 
-void sendRF(int currentPulses) 
+void sendRF(int currentPulses)
 {
-   noInterrupts();
- 
    for (int j=0; j < RawSignal.Repeats; j++) {
-      for (int i = 0; i < currentPulses; i=i+2) 
+      noInterrupts();
+      for (int i = 0; i < currentPulses; i=i+2)
       {
       digitalWrite(TX_DATA, HIGH);
       delayMicroseconds(RawSignal.Pulses[i]*RawSignal.Multiply);
       digitalWrite(TX_DATA, LOW);
       delayMicroseconds(RawSignal.Pulses[i+1]*RawSignal.Multiply);
       }
+      // Feed watchdog between retransmissions (ESP32-C3 fix)
+      interrupts();
+      yield();
    }
-
-   interrupts();
 }
 
 void addSinglePulse(unsigned long value, int *currrentPulses)
