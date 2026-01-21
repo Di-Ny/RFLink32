@@ -847,18 +847,24 @@ namespace RFLink { namespace Radio  {
             if( RFLink::Signal::params::async_mode_enabled )
               RFLink::Signal::AsyncSignalScanner::stopScanning();
 
-            setPinMode(pins::TX_DATA, OUTPUT);
+            // Configure output power BEFORE transmitDirect() because
+            // setOutputPower() internally calls setMode(STANDBY)
+            // RFM69HCW (high power): max 20 dBm with PA1+PA2+boost
+            // RFM69CW (low power): max 13 dBm with PA0 only
+            if(hardware == HardwareType::HW_RFM69HCW_t)
+              radio_RFM69->setOutputPower(20, true);
+            else
+              radio_RFM69->setOutputPower(13, false);
 
+            // Switch RFM69 to TX mode so DIO2 becomes an input,
+            // then configure ESP32 GPIO as output to drive the signal
             auto success = radio_RFM69->transmitDirect();
             if(success != 0 ) {
               Serial.printf_P(PSTR("Failed to switch to TX mode (code=%i), we will try to reinitialize it later\r\n"), (int) success);
               hardwareProperlyInitialized = false;
             }
 
-            if(hardware == HardwareType::HW_RFM69HCW_t)
-              radio_RFM69->setOutputPower(13, true);
-            else
-              radio_RFM69->setOutputPower(13, false);
+            setPinMode(pins::TX_DATA, OUTPUT);
 
             break;
           }
