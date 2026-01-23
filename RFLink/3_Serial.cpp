@@ -80,8 +80,73 @@ boolean readSerialAndExecute() {
 boolean CheckMQTT(byte *byte_in) {
     if (CopySerial((char *) byte_in)) {
 #ifdef SERIAL_ENABLED
-        //Serial.flush();
         Serial.print(F("Message arrived [MQTT] "));
+        Serial.println(InputBuffer_Serial);
+#endif
+        // Clean up Domoticz MQTT format: "11;NewKaku;..." -> "10;NewKaku;..."
+        // Domoticz sends weird format like: "11;NewKaku;ID;1;ON;\r;\n" with \r BETWEEN semicolons!
+        size_t len = strlen(InputBuffer_Serial);
+
+        // First pass: remove ALL control characters and extra semicolons from end
+        while (len > 0) {
+            char c = InputBuffer_Serial[len-1];
+            // Remove trailing: newline, carriage return, space, tab, control chars, AND semicolons
+            if (c == '\r' || c == '\n' || c == ' ' || c == '\t' || c < 32 || c == ';') {
+                InputBuffer_Serial[--len] = '\0';
+            } else {
+                break;
+            }
+        }
+        // Add back ONE trailing semicolon (RFLink format needs it)
+        if (len > 0 && len < INPUT_COMMAND_SIZE - 2) {
+            InputBuffer_Serial[len++] = ';';
+            InputBuffer_Serial[len] = '\0';
+        }
+
+        // Check if message starts with a sequence number (digits followed by semicolon)
+        // Domoticz sends "11;NewKaku;..." but RFLink expects "10;NewKaku;..."
+        char *firstSemicolon = strchr(InputBuffer_Serial, ';');
+        if (firstSemicolon != nullptr && firstSemicolon > InputBuffer_Serial) {
+            // Check if prefix is all digits (sequence ID from Domoticz)
+            bool isSequenceId = true;
+            for (char *p = InputBuffer_Serial; p < firstSemicolon; p++) {
+                if (!isdigit(*p)) {
+                    isSequenceId = false;
+                    break;
+                }
+            }
+            // Only transform if it's a sequence ID AND doesn't already start with "10;"
+            if (isSequenceId && !(InputBuffer_Serial[0] == '1' && InputBuffer_Serial[1] == '0' && InputBuffer_Serial[2] == ';')) {
+                // Replace sequence prefix with "10;"
+                char *afterPrefix = firstSemicolon + 1;
+                size_t remainingLen = strlen(afterPrefix);
+                memmove(InputBuffer_Serial + 3, afterPrefix, remainingLen + 1);
+                InputBuffer_Serial[0] = '1';
+                InputBuffer_Serial[1] = '0';
+                InputBuffer_Serial[2] = ';';
+            }
+        }
+
+        // Recalculate length after transformation
+        len = strlen(InputBuffer_Serial);
+
+        // Clean trailing junk again (in case memmove copied garbage)
+        while (len > 0) {
+            char c = InputBuffer_Serial[len-1];
+            if (c == '\r' || c == '\n' || c == ' ' || c == '\t' || c < 32 || c == ';') {
+                InputBuffer_Serial[--len] = '\0';
+            } else {
+                break;
+            }
+        }
+        // Add back ONE trailing semicolon
+        if (len > 0 && len < INPUT_COMMAND_SIZE - 2) {
+            InputBuffer_Serial[len++] = ';';
+            InputBuffer_Serial[len] = '\0';
+        }
+
+#ifdef SERIAL_ENABLED
+        Serial.print(F("Processed command: "));
         Serial.println(InputBuffer_Serial);
 #endif
         return executeCliCommand(InputBuffer_Serial);
